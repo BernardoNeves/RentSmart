@@ -7,7 +7,7 @@ from unittest.mock import patch
 from contextlib import redirect_stdout
 from io import StringIO
 
-from rentsmart import Apartamento, Casa, Estudio, Contrato, Orcamento, main
+from rentsmart import Apartamento, Casa, Estudio, Contrato, Orcamento, ImovelComQuartos, main
 
 
 class TestRentSmart(unittest.TestCase):
@@ -72,6 +72,52 @@ class TestRentSmart(unittest.TestCase):
         self.assertIn('Escolha 1, 2 ou 3.', saida.getvalue())
         self.assertIn('Digite s para sim ou n para não.', saida.getvalue())
         self.assertIn('Escolha de 1 a 5.', saida.getvalue())
+
+
+    def test_heranca_compartilhada(self):
+        self.assertIsInstance(Casa(2, True), ImovelComQuartos)
+        self.assertIsInstance(Apartamento(2, True, False), ImovelComQuartos)
+        self.assertIs(Casa.adicionais, Apartamento.adicionais)
+
+    def test_alteracao_validada(self):
+        estudio = Estudio(2)
+        casa = Casa(1, False)
+        apartamento = Apartamento(1, False, False)
+        contrato = Contrato(5)
+        for objeto, atributo, invalido, original in [
+            (estudio, 'vagas', 1, 2), (estudio, 'vagas', -1, 2),
+            (casa, 'quartos', 3, 1), (casa, 'garagem', 'sim', False),
+            (apartamento, 'possui_criancas', None, False),
+            (contrato, 'parcelas', 0, 5), (contrato, 'parcelas', True, 5)
+        ]:
+            with self.subTest(atributo=atributo, invalido=invalido):
+                with self.assertRaises(ValueError):
+                    setattr(objeto, atributo, invalido)
+                self.assertEqual(getattr(objeto, atributo), original)
+        estudio.vagas = 5
+        self.assertEqual(estudio.aluguel_mensal(), D('1630'))
+        casa.quartos = 2
+        casa.garagem = True
+        self.assertEqual(casa.aluguel_mensal(), D('1450'))
+
+    def test_resumo_caracteristicas(self):
+        with redirect_stdout(StringIO()) as saida:
+            Orcamento(Apartamento(2, True, False), Contrato(5)).exibir()
+            Orcamento(Estudio(5), Contrato(3)).exibir()
+            Orcamento(Apartamento(1, False, True), Contrato(1)).exibir()
+        for trecho in ('Quartos: 2', 'Vagas: 1', 'Vagas: 5',
+                       'Desconto de 5% (sem crianças): R$ 60,00',
+                       'Desconto (possui crianças): R$ 0,00'):
+            self.assertIn(trecho, saida.getvalue())
+
+    def test_cancelamento(self):
+        for erro in (KeyboardInterrupt, EOFError):
+            with patch('builtins.input', side_effect=erro), \
+                 patch.object(Orcamento, 'gerar_csv') as gravar, \
+                 redirect_stdout(StringIO()) as saida:
+                main()
+            self.assertIn('Operação cancelada pelo usuário.', saida.getvalue())
+            gravar.assert_not_called()
 
 
 if __name__ == '__main__':
