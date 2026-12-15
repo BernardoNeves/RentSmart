@@ -78,6 +78,8 @@ class TestRentSmart(unittest.TestCase):
         self.assertIsInstance(Casa(2, True), ImovelComQuartos)
         self.assertIsInstance(Apartamento(2, True, False), ImovelComQuartos)
         self.assertIs(Casa.adicionais, Apartamento.adicionais)
+        generico = ImovelComQuartos('Genérico', '800.00', 2, True)
+        self.assertEqual(generico.aluguel_mensal(), D('1100.00'))
 
     def test_alteracao_validada(self):
         estudio = Estudio(2)
