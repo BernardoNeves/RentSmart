@@ -48,6 +48,7 @@ class Imovel:
 class ImovelComQuartos(Imovel):
     """Compartilha as regras de quartos e garagem de casas e apartamentos."""
     VALOR_GARAGEM = D('300.00')
+    ADICIONAL_QUARTO = D('0.00')
 
     def __init__(self, tipo, aluguel_base, quartos, garagem):
         """Inicializa e valida as características comuns."""
