@@ -9,7 +9,7 @@ Requisito: Python 3.8 ou superior, sem bibliotecas externas. Testado com Python 
 1. Abra o terminal na pasta que contém `rentsmart.py`.
 2. Execute `python rentsmart.py` (ou `python3 rentsmart.py`; no Windows, também é possível usar `py rentsmart.py`).
 3. Responda às perguntas exibidas. O sistema repete perguntas quando a entrada é inválida.
-4. Consulte o resumo no terminal e o arquivo `projecao_12_meses.csv`, criado na pasta de execução. Cada nova execução substitui esse arquivo.
+4. Consulte o resumo no terminal e o arquivo `projecao_12_meses.csv`, criado na pasta de execução. Cada nova execução substitui esse arquivo. Para cancelar a operação, pressione Ctrl+C.
 
 ## Regras comerciais
 
@@ -23,10 +23,12 @@ Apartamento sem crianças: desconto de 5% sobre o subtotal, incluindo adicionais
 
 ## Estrutura
 
-- `rentsmart.py`: classes `Imovel`, `Apartamento`, `Casa`, `Estudio`, `Contrato` e `Orcamento`, funções de entrada e menu.
+- `rentsmart.py`: classes `Imovel`, `ImovelComQuartos`, `Apartamento`, `Casa`, `Estudio`, `Contrato` e `Orcamento`, funções de entrada e menu.
 - `test_rentsmart.py`: testes automatizados.
 - `exemplos/projecao_12_meses.csv`: exemplo produzido pelo programa.
-- A documentação teórica em PDF acompanha a entrega acadêmica separadamente.
+- A documentação teórica em PDF acompanha a entrega acadêmica separadamente (e também está incluída no ZIP de entrega).
+
+Casas e apartamentos compartilham o cálculo de adicionais em `ImovelComQuartos`. Propriedades com validação protegem quartos, garagem, presença de crianças, vagas e parcelas, inclusive após a criação dos objetos.
 
 ## Exemplo de execução
 
@@ -36,4 +38,4 @@ O CSV contém 12 linhas de dados e um cabeçalho, com colunas de mês, aluguel, 
 
 ## Testes
 
-Na pasta do projeto, execute `python -m unittest -v` (ou `python3 -m unittest -v`). Os testes cobrem as três categorias de imóveis, desconto, parcelamentos, entradas inválidas, projeção anual, escrita CSV e repetição de perguntas.
+Na pasta do projeto, execute `python -m unittest -v` (ou `python3 -m unittest -v`). Os testes cobrem as três categorias de imóveis, desconto, parcelamentos, entradas inválidas, projeção anual, escrita CSV, repetição de perguntas, herança, alterações inválidas de atributos, detalhes do resumo e cancelamento. São 12 testes automatizados.
